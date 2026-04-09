@@ -1,98 +1,91 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Scalable Orders Dashboard Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+This is the backend part of the Scalable Orders Dashboard project, built using NestJS. It provides APIs for managing and visualizing orders in a scalable manner.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Running in local
+To run the backend locally, follow these steps:
+- Install dependencies:
+   ```bash
+  cd backend
+  npm install
+   ```
+- Start the backend server:
+    ```bash
+    npm run start
+    ```
+- The backend server will be running at `http://localhost:3000` by default. You can access the API endpoints to manage orders and related data.
 
-## Description
+## Orders API
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Use this endpoint to fetch paginated orders.
 
-## Project setup
+- Method: `GET`
+- URL: `http://localhost:3000/api/orders`
+- Query params:
 
+| Param | Type | Default | Description | Example |
+| --- | --- | --- | --- | --- |
+| `page` | `number` | `1` | Page number for pagination. | `?page=2` |
+| `limit` | `number` | `10` | Page size. Maximum is `100`. | `?limit=20` |
+| `orderId` | `string` | - | Exact match on order id. | `?orderId=ORD-00001` |
+| `startDate` | `string` | - | Include orders with `date >= startDate` (ISO date). | `?startDate=2026-04-01` |
+| `endDate` | `string` | - | Include orders with `date <= endDate` (ISO date). | `?endDate=2026-04-30` |
+| `minAmount` | `number` | - | Include orders with amount greater than or equal to this value. | `?minAmount=100` |
+| `maxAmount` | `number` | - | Include orders with amount less than or equal to this value. | `?maxAmount=500` |
+| `itemSku` | `string` | - | Case-insensitive partial match against line item SKU. | `?itemSku=SKU001` |
+| `itemName` | `string` | - | Case-insensitive partial match against line item name. | `?itemName=laptop` |
+| `customerName` | `string` | - | Case-insensitive partial match against customer name. | `?customerName=alice` |
+| `customerEmail` | `string` | - | Case-insensitive partial match against customer email. | `?customerEmail=example.com` |
+| `shippingCountry` | `string` | - | Case-insensitive partial match against shipping country. | `?shippingCountry=usa` |
+| `shippingCity` | `string` | - | Case-insensitive partial match against shipping city. | `?shippingCity=new%20york` |
+
+### Example request
 ```bash
-$ npm install
+curl "http://localhost:3000/api/orders?page=1&limit=10"
 ```
 
-## Compile and run the project
-
+### Example request with filters
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+curl "http://localhost:3000/api/orders?page=1&limit=10&customerName=alice&shippingCountry=usa&minAmount=100&maxAmount=1500"
 ```
 
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+### Example response shape
+```json
+{
+    "success": true,
+    "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 50
+    },
+    "data": [
+        {
+            "id": "ORD-00001",
+            "date": "2026-04-01",
+            "status": "pending",
+            "amount": 450,
+            "customer": {
+                "id": "CUST-00001",
+                "name": "Customer 1",
+                "email": "customer1@example.com"
+            },
+            "items": [
+                {
+                    "sku": "SKU001",
+                    "name": "Laptop",
+                    "qty": 1,
+                    "price": 450
+                }
+            ],
+            "shipping": {
+                "city": "New York",
+                "country": "USA"
+            }
+        }
+    ]
+}
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Notes
+- This API currently returns mock data.
+- If `page` or `limit` is not provided, defaults are applied.

@@ -9,5 +9,5 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  title = 'scalable-orders-dashboard-angular-nestjs-fe';
+  title = 'frontend';
 }
