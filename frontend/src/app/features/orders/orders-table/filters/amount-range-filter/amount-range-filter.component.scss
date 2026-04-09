@@ -1,0 +1,28 @@
+.amount-range-filter {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 180px;
+  padding: 0.3rem;
+
+  label {
+    font-size: 0.74rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  input {
+    border: 1px solid #d0dcea;
+    border-radius: 7px;
+    padding: 0.38rem 0.52rem;
+    font-size: 0.8rem;
+    color: #182537;
+    background: #f8fafc;
+    outline: none;
+  }
+
+  input:focus {
+    background: #ffffff;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.12);
+  }
+}

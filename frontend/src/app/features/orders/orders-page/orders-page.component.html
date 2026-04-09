@@ -1,0 +1,36 @@
+<section class="orders-page">
+  <div class="page-heading">
+    <h2>Orders</h2>
+  </div>
+
+  @if (error) {
+    <app-layout-error [message]="error" />
+  } @else if (!isBrowser || isInitialLoading) {
+    <app-layout-loading />
+  } @else {
+    <section class="charts-grid">
+      <app-orders-trend-chart [data]="mockTrendData" />
+      <app-orders-status-chart [data]="mockStatusData" />
+    </section>
+
+    <app-orders-table
+      [rowData]="rowData"
+      [showOverlayLoader]="isLoading"
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [totalItems]="totalItems"
+      (sortChange)="onSortChange($event)"
+      (filtersChange)="onFiltersChange($event)"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+      (orderIdClick)="onOrderIdClick($event)"
+    />
+
+    @if (selectedOrder) {
+      <app-order-details-slideout
+        [order]="selectedOrder"
+        (close)="closeSlideout()"
+      />
+    }
+  }
+</section>

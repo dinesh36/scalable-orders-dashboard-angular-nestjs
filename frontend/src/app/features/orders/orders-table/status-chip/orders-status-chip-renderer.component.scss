@@ -1,0 +1,29 @@
+.status-chip {
+  display: inline;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+
+.status-chip.pending {
+  background: #fff7e6;
+  color: #9a6700;
+  border-color: #f3d58a;
+}
+
+.status-chip.completed {
+  background: #ecfdf3;
+  color: #0f7a3d;
+  border-color: #9adab6;
+}
+
+.status-chip.cancelled {
+  background: #fef2f2;
+  color: #b42318;
+  border-color: #f7b4b0;
+}

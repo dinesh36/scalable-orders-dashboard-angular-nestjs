@@ -1,0 +1,43 @@
+<section class="orders-page">
+  <div class="page-heading">
+    <h2>Orders</h2>
+    <p>Static sample data in AG Grid (next step: API integration).</p>
+  </div>
+
+  @if (!isBrowser) {
+    <div class="ssr-placeholder">SSR render: layout only, grid deferred to browser.</div>
+  } @else {
+    <div class="orders-card">
+      <div class="orders-toolbar">
+        <div class="search-wrapper">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="6.5" cy="6.5" r="5" stroke="#94a3b8" stroke-width="1.5"/>
+            <path d="M10.5 10.5L13.5 13.5" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="text"
+            class="order-id-search"
+            placeholder="Search by exact Order ID…"
+            (input)="onOrderIdSearch($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="ag-theme-quartz orders-grid">
+        <ag-grid-angular
+          class="orders-grid-table"
+          [rowData]="rowData"
+          [columnDefs]="columnDefs"
+          [defaultColDef]="defaultColDef"
+          [rowHeight]="rowHeight"
+          [headerHeight]="headerHeight"
+          [pagination]="true"
+          [paginationPageSize]="10"
+          [paginationPageSizeSelector]="[10, 20, 50]"
+          [domLayout]="'normal'"
+          (gridReady)="onGridReady($event)"
+        />
+      </div>
+    </div>
+  }
+</section>

@@ -42,51 +42,61 @@ export const getMockOrders = () => {
     { sku: 'SKU008', name: 'External SSD', price: 200 },
   ];
 
-  const totalOrders = 50;
-  for (let i = 1; i <= totalOrders; i++) {
-    // Simple days offset: id 1 -> oldest (totalOrders-1 days ago), id totalOrders -> newest (0 days ago)
-    const daysAgo = totalOrders - i;
+  const totalOrders = 1000;
+  let orderSeq = 1;
+  let daysAgo = totalOrders;
+
+  while (mockOrders.length < totalOrders) {
     const date = new Date();
     date.setDate(date.getDate() - daysAgo);
 
-    const shippingPair =
-      cityCountryPairs[Math.floor(Math.random() * cityCountryPairs.length)];
+    const ordersToday = Math.floor(Math.random() * 3) + 1;
 
-    // generate 1-3 items per order for more realistic totals
-    const numItems = Math.floor(Math.random() * 3) + 1;
-    const items = [] as Order['items'];
-    for (let j = 0; j < numItems; j++) {
-      const lineItem = lineItems[Math.floor(Math.random() * lineItems.length)];
-      const qty = Math.floor(Math.random() * 5) + 1;
-      items.push({
-        sku: lineItem.sku,
-        name: lineItem.name,
-        qty,
-        price: lineItem.price,
+    for (let k = 0; k < ordersToday && mockOrders.length < totalOrders; k++) {
+      const shippingPair =
+        cityCountryPairs[Math.floor(Math.random() * cityCountryPairs.length)];
+
+      // Generate 1-3 items per order for realistic totals.
+      const numItems = Math.floor(Math.random() * 3) + 1;
+      const items = [] as Order['items'];
+      for (let j = 0; j < numItems; j++) {
+        const lineItem = lineItems[Math.floor(Math.random() * lineItems.length)];
+        const qty = Math.floor(Math.random() * 5) + 1;
+        items.push({
+          sku: lineItem.sku,
+          name: lineItem.name,
+          qty,
+          price: lineItem.price,
+        });
+      }
+      const amount = items.reduce((s, it) => s + it.qty * it.price, 0);
+
+      const nameEntry = names[Math.floor(Math.random() * names.length)];
+      const fullName = nameEntry.name;
+      const email = `${fullName.toLowerCase().replace(/ /g, '.')}@example.com`;
+
+      mockOrders.push({
+        id: `ORD-${String(orderSeq).padStart(5, '0')}`,
+        date: date.toISOString().split('T')[0],
+        status: statuses[Math.floor(Math.random() * statuses.length)],
+        amount,
+        customer: {
+          id: nameEntry.id,
+          name: fullName,
+          email,
+        },
+        items,
+        shipping: {
+          city: shippingPair.city,
+          country: shippingPair.country,
+        },
       });
+
+      orderSeq += 1;
     }
-    const amount = items.reduce((s, it) => s + it.qty * it.price, 0);
 
-    const nameEntry = names[Math.floor(Math.random() * names.length)];
-    const fullName = nameEntry.name;
-    const email = `${fullName.toLowerCase().replace(/ /g, '.')}@example.com`;
-
-    mockOrders.push({
-      id: `ORD-${String(i).padStart(5, '0')}`,
-      date: date.toISOString().split('T')[0],
-      status: statuses[Math.floor(Math.random() * statuses.length)],
-      amount,
-      customer: {
-        id: nameEntry.id,
-        name: fullName,
-        email,
-      },
-      items,
-      shipping: {
-        city: shippingPair.city,
-        country: shippingPair.country,
-      },
-    });
+    daysAgo -= 1;
   }
+
   return mockOrders;
 };

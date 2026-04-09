@@ -1,55 +1,48 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { OrdersService } from './orders.service';
-import type { OrdersApiResponse, OrdersFilters } from '../types/order';
+import type {
+  OrdersApiResponse,
+  OrdersStatusDistributionApiResponse,
+  OrdersTrendApiResponse,
+} from '../types/order';
+import {
+  parseFilters,
+  parsePageAndLimit,
+  parseSort,
+  type OrdersQueryParams,
+  validateDateRange,
+} from './utils/orders-query.utils';
 
 @Controller('api/orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Get()
-  getOrders(
-    @Query('page') page: string = '1',
-    @Query('limit') limit: string = '10',
-    @Query('orderId') orderId?: string,
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-    @Query('minAmount') minAmount?: string,
-    @Query('maxAmount') maxAmount?: string,
-    @Query('itemSku') itemSku?: string,
-    @Query('itemName') itemName?: string,
-    @Query('customerName') customerName?: string,
-    @Query('customerEmail') customerEmail?: string,
-    @Query('shippingCountry') shippingCountry?: string,
-    @Query('shippingCity') shippingCity?: string,
-  ): OrdersApiResponse {
-    const pageNum = parseInt(page, 10) || 1;
-    const limitNum = parseInt(limit, 10) || 10;
+  getOrders(@Query() query: OrdersQueryParams): OrdersApiResponse {
+    const { page, limit } = parsePageAndLimit(query);
+    const filters = parseFilters(query);
+    const sort = parseSort(query);
 
-    const filters: OrdersFilters = {};
-    if (orderId) filters.orderId = orderId;
-    if (startDate) filters.startDate = startDate;
-    if (endDate) filters.endDate = endDate;
+    return this.ordersService.getOrders(page, limit, filters, sort);
+  }
 
-    if (minAmount != null) {
-      const n = Number(minAmount);
-      if (!Number.isNaN(n)) filters.minAmount = n;
-    }
-    if (maxAmount != null) {
-      const n = Number(maxAmount);
-      if (!Number.isNaN(n)) filters.maxAmount = n;
-    }
+  @Get('metrics/status-distribution')
+  getStatusDistribution(
+    @Query() query: OrdersQueryParams,
+  ): OrdersStatusDistributionApiResponse {
+    validateDateRange(query.startDate, query.endDate);
 
-    if (itemSku) filters.itemSku = itemSku;
-    if (itemName) filters.itemName = itemName;
-    if (customerName) filters.customerName = customerName;
-    if (customerEmail) filters.customerEmail = customerEmail;
-    if (shippingCountry) filters.shippingCountry = shippingCountry;
-    if (shippingCity) filters.shippingCity = shippingCity;
+    const filters = parseFilters(query);
 
-    return this.ordersService.getOrders(
-      pageNum,
-      limitNum,
-      filters
-    );
+    return this.ordersService.getStatusDistribution(filters);
+  }
+
+  @Get('metrics/trend')
+  getOrderTrend(@Query() query: OrdersQueryParams): OrdersTrendApiResponse {
+    validateDateRange(query.startDate, query.endDate);
+
+    const filters = parseFilters(query);
+
+    return this.ordersService.getOrderTrend(filters);
   }
 }

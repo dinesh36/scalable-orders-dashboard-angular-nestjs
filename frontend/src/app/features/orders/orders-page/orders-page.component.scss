@@ -1,0 +1,28 @@
+.orders-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.page-heading {
+  h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: #182537;
+    letter-spacing: -0.01em;
+  }
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 980px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

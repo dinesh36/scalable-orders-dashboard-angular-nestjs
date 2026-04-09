@@ -1,0 +1,136 @@
+.slideout-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 120;
+}
+
+.slideout-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(580px, 94vw);
+  height: 100vh;
+  background: #ffffff;
+  z-index: 121;
+  box-shadow: -12px 0 30px rgba(15, 23, 42, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: slide-in 0.22s ease-out;
+}
+
+.slideout-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 1rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .close-icon-button {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .close-icon-button:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  .close-icon-button:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
+  }
+}
+
+.detail-section {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid #f1f5f9;
+
+  h4 {
+    margin: 0 0 0.75rem;
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 500;
+  }
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+
+  div {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  span {
+    font-size: 0.72rem;
+    color: #64748b;
+  }
+
+  strong {
+    font-size: 0.88rem;
+    color: #0f172a;
+    font-weight: 500;
+  }
+}
+
+.items-table-wrap {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.5rem 0.4rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1e293b;
+  }
+
+  th {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #64748b;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}

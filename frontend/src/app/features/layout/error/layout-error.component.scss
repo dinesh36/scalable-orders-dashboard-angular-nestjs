@@ -1,0 +1,23 @@
+.layout-error {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  margin: 1rem;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b42318;
+  text-align: center;
+}
+
+.error-icon {
+  line-height: 0;
+}
+
+p {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}

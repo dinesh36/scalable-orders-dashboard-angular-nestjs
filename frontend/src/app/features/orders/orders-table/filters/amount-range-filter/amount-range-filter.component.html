@@ -1,0 +1,17 @@
+<div class="amount-range-filter">
+  <label>Min amount</label>
+  <input
+    type="number"
+    min="0"
+    [value]="minAmount"
+    (input)="onMinInput($any($event.target).value)"
+  />
+
+  <label>Max amount</label>
+  <input
+    type="number"
+    min="0"
+    [value]="maxAmount"
+    (input)="onMaxInput($any($event.target).value)"
+  />
+</div>

@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background:
+    radial-gradient(circle at 16% -10%, #dff3ff 0%, #f8fbff 36%, #ffffff 72%),
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  color: #182537;
+}

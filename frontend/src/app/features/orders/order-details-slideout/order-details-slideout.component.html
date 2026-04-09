@@ -1,0 +1,70 @@
+<div class="slideout-backdrop" (click)="close.emit()"></div>
+
+<aside class="slideout-panel" role="dialog" aria-modal="true" aria-label="Order details">
+  <header class="slideout-header">
+    <h3>Order Details</h3>
+    <button type="button" class="close-icon-button" (click)="close.emit()" aria-label="Close order details">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M6 6L18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  @if (order) {
+    <section class="detail-section">
+      <h4>Order</h4>
+      <div class="detail-grid">
+        <div><span>ID</span><strong>{{ order.id }}</strong></div>
+        <div><span>Date</span><strong>{{ order.date }}</strong></div>
+        <div><span>Status</span><strong>{{ order.status }}</strong></div>
+        <div><span>Amount</span><strong>{{ formatCurrency(order.amount) }}</strong></div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h4>Customer</h4>
+      <div class="detail-grid">
+        <div><span>Customer ID</span><strong>{{ order.customer.id }}</strong></div>
+        <div><span>Name</span><strong>{{ order.customer.name }}</strong></div>
+        <div><span>Email</span><strong>{{ order.customer.email }}</strong></div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h4>Line Items</h4>
+      <div class="items-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of order.items; track item.sku) {
+              <tr>
+                <td>{{ item.sku }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.qty }}</td>
+                <td>{{ formatCurrency(item.price) }}</td>
+                <td>{{ formatCurrency(item.qty * item.price) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h4>Shipping</h4>
+      <div class="detail-grid">
+        <div><span>City</span><strong>{{ order.shipping.city }}</strong></div>
+        <div><span>Country</span><strong>{{ order.shipping.country }}</strong></div>
+      </div>
+    </section>
+  }
+</aside>

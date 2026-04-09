@@ -1,1 +1,124 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+@import 'ag-grid-community/styles/ag-grid.css';
+@import 'ag-grid-community/styles/ag-theme-quartz.css';
+
+:root {
+  --color-primary: #2563eb;
+  --color-primary-rgb: 37, 99, 235;
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+}
+
+html,
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+.ag-theme-quartz {
+  --border-color: #dbdbdb;
+  .ag-root-wrapper{
+    border: none;
+  }
+  .ag-cell {
+    font-size: 14px;
+    color: #575858;
+    display: flex;
+    align-items: center;
+    &.ag-cell-focus{
+      border: none !important;
+      background-color: #e9f3ff;
+    }
+  }
+  .ag-row, .ag-header{
+    border-bottom: 1px solid var(--border-color);
+  }
+  .ag-header{
+    background: #f1f1f1;
+    color: #515151;
+    .ag-icon{
+      color: #757373;
+    }
+  }
+  .ag-filter-menu{
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(15, 30, 60, 0.16);
+    .ag-filter {
+      border-radius: 12px;
+      padding: 10px;
+      background: #ffffff;
+      .ag-filter-select {
+        display: none !important;
+      }
+
+      .ag-input-wrapper::before {
+        margin-left: 8px;
+        height: 18px;
+        width: 18px;
+        mask-size: 100% 100%;
+      }
+      .ag-text-field-input {
+        box-sizing: border-box;
+        width: 280px;
+        padding: 8px 12px 8px 32px !important;
+        border: 1px solid #d0dcea;
+        border-radius: 7px;
+        font-size: 0.875rem;
+        color: #182537;
+        background: #f8fafc;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+
+        &::placeholder {
+          color: #94a3b8;
+        }
+
+        &:focus {
+          background: #ffffff;
+          border-color: var(--color-primary);
+          box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.12);
+        }
+      }
+
+      .ag-filter-apply-panel {
+        .ag-standard-button {
+          min-width: 88px;
+          border-radius: 8px;
+          font-weight: 600;
+          &:first-child {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #ffffff;
+          }
+          &:last-child {
+            background: #f8fafc;
+            border-color: #d0dcea;
+            color: #334155;
+          }
+        }
+      }
+    }
+  }
+
+  .ag-paging-panel{
+    height: 60px;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-color);
+    font-size: 14px;
+    color: #666565;
+    .ag-picker-field-wrapper{
+      padding: 5px 8px;
+    }
+    .ag-paging-page-size{
+      margin:0;
+    }
+    .ag-paging-page-summary-panel{
+      margin:0;
+    }
+    .ag-paging-row-summary-panel{
+      display: none;
+    }
+  }
+}

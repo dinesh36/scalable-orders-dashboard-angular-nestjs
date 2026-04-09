@@ -1,0 +1,12 @@
+<div class="status-checkbox-filter">
+  @for (status of statuses; track status) {
+    <label class="status-row">
+      <input
+        type="checkbox"
+        [checked]="isChecked(status)"
+        (change)="onToggle(status, $any($event.target).checked)"
+      />
+      <span>{{ status }}</span>
+    </label>
+  }
+</div>

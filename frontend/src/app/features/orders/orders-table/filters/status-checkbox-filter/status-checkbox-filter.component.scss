@@ -1,0 +1,15 @@
+.status-checkbox-filter {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 150px;
+  padding: 0.3rem;
+}
+
+.status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: #334155;
+  text-transform: capitalize;
+}
