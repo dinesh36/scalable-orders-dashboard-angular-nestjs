@@ -4,6 +4,12 @@
 }
 
 .page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+
   h2 {
     margin: 0;
     font-size: 1.4rem;
@@ -15,9 +21,15 @@
 
 .charts-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   align-items: stretch;
+
+  > app-orders-trend-chart,
+  > app-orders-status-chart {
+    display: block;
+    height: 100%;
+  }
 }
 
 @media (max-width: 980px) {

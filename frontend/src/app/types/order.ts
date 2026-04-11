@@ -22,6 +22,16 @@ export interface Order {
   };
 }
 
+export interface OrdersApiResponse {
+  success: boolean;
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+  };
+  data: Order[];
+}
+
 export interface StatusMetric {
   count: number;
   percentage: number;

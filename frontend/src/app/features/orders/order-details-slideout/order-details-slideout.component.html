@@ -1,17 +1,17 @@
-<div class="slideout-backdrop" (click)="close.emit()"></div>
+@if (uiState.selectedOrder$ | async; as order) {
+  <div class="slideout-backdrop" (click)="close()"></div>
 
-<aside class="slideout-panel" role="dialog" aria-modal="true" aria-label="Order details">
-  <header class="slideout-header">
-    <h3>Order Details</h3>
-    <button type="button" class="close-icon-button" (click)="close.emit()" aria-label="Close order details">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M6 6L18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-    </button>
-  </header>
+  <aside class="slideout-panel" role="dialog" aria-modal="true" aria-label="Order details">
+    <header class="slideout-header">
+      <h3>Order Details</h3>
+      <button type="button" class="close-icon-button" (click)="close()" aria-label="Close order details">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6 6L18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
 
-  @if (order) {
     <section class="detail-section">
       <h4>Order</h4>
       <div class="detail-grid">
@@ -66,5 +66,5 @@
         <div><span>Country</span><strong>{{ order.shipping.country }}</strong></div>
       </div>
     </section>
-  }
-</aside>
+  </aside>
+}

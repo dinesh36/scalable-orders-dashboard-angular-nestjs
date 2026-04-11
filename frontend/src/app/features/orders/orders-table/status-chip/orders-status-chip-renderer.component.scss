@@ -11,19 +11,19 @@
 }
 
 .status-chip.pending {
-  background: #fff7e6;
-  color: #9a6700;
-  border-color: #f3d58a;
+  background: var(--status-pending-bg);
+  color: var(--status-pending-solid);
+  border-color: var(--status-pending-border);
 }
 
 .status-chip.completed {
-  background: #ecfdf3;
-  color: #0f7a3d;
-  border-color: #9adab6;
+  background: var(--status-completed-bg);
+  color: var(--status-completed-solid);
+  border-color: var(--status-completed-border);
 }
 
 .status-chip.cancelled {
-  background: #fef2f2;
-  color: #b42318;
-  border-color: #f7b4b0;
+  background: var(--status-cancelled-bg);
+  color: var(--status-cancelled-solid);
+  border-color: var(--status-cancelled-border);
 }

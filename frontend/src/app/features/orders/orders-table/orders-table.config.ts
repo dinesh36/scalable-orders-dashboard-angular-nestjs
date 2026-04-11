@@ -25,6 +25,10 @@ export interface OrdersTableFiltersChange {
   statuses?: Array<'pending' | 'completed' | 'cancelled'>;
   minAmount?: number;
   maxAmount?: number;
+  customerName?: string;
+  customerEmail?: string;
+  shippingCity?: string;
+  shippingCountry?: string;
 }
 
 export const SORT_BY_COL_ID_MAP: Record<string, SortBy> = {
@@ -60,6 +64,13 @@ export const ORDERS_COLUMN_DEFS: ColDef<Order>[] = [
     sortable: true,
   },
   {
+    field: 'status',
+    headerName: 'Status',
+    sortable: true,
+    cellRenderer: 'statusChipRenderer',
+    filter: 'statusCheckboxFilter',
+  },
+  {
     field: 'amount',
     headerName: 'Amount',
     sortable: true,
@@ -76,16 +87,17 @@ export const ORDERS_COLUMN_DEFS: ColDef<Order>[] = [
     },
   },
   {
-    field: 'status',
-    headerName: 'Status',
-    sortable: true,
-    cellRenderer: 'statusChipRenderer',
-    filter: 'statusCheckboxFilter',
-  },
-  {
     headerName: 'Customer Name',
     colId: 'customerName',
     sortable: true,
+    filter: 'agTextColumnFilter',
+    filterParams: {
+      filterOptions: ['contains'],
+      defaultOption: 'contains',
+      maxNumConditions: 1,
+      buttons: ['apply', 'reset'],
+      filterPlaceholder: 'Enter customer name',
+    },
     valueGetter: (params) => params.data?.customer?.name,
   },
   {
@@ -93,12 +105,28 @@ export const ORDERS_COLUMN_DEFS: ColDef<Order>[] = [
     colId: 'customerEmail',
     sortable: true,
     minWidth: 200,
+    filter: 'agTextColumnFilter',
+    filterParams: {
+      filterOptions: ['contains'],
+      defaultOption: 'contains',
+      maxNumConditions: 1,
+      buttons: ['apply', 'reset'],
+      filterPlaceholder: 'Enter customer email',
+    },
     valueGetter: (params) => params.data?.customer?.email,
   },
   {
     headerName: 'Shipping City',
     colId: 'shippingCity',
     sortable: true,
+    filter: 'agTextColumnFilter',
+    filterParams: {
+      filterOptions: ['contains'],
+      defaultOption: 'contains',
+      maxNumConditions: 1,
+      buttons: ['apply', 'reset'],
+      filterPlaceholder: 'Enter shipping city',
+    },
     valueGetter: (params) => params.data?.shipping?.city,
   },
   {
@@ -106,6 +134,14 @@ export const ORDERS_COLUMN_DEFS: ColDef<Order>[] = [
     colId: 'shippingCountry',
     sortable: true,
     minWidth: 150,
+    filter: 'agTextColumnFilter',
+    filterParams: {
+      filterOptions: ['contains'],
+      defaultOption: 'contains',
+      maxNumConditions: 1,
+      buttons: ['apply', 'reset'],
+      filterPlaceholder: 'Enter shipping country',
+    },
     valueGetter: (params) => params.data?.shipping?.country,
   },
 

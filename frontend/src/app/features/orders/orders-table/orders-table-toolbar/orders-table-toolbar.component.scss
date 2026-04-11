@@ -1,0 +1,44 @@
+.orders-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.875rem 1rem;
+  background: #ffffff;
+}
+
+.search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.625rem;
+  pointer-events: none;
+}
+
+.order-id-search {
+  box-sizing: border-box;
+  width: 280px;
+  padding: 0.45rem 0.75rem 0.45rem 2rem;
+  border: 1px solid #d0dcea;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  color: #182537;
+  background: #f8fafc;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+
+  &::placeholder {
+    color: #94a3b8;
+  }
+
+  &:focus {
+    background: #ffffff;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.12);
+  }
+}

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
     AllCommunityModule,
@@ -9,8 +9,11 @@ import {
     type GridApi,
     type GridReadyEvent,
 } from 'ag-grid-community';
-import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { Subscription, combineLatest } from 'rxjs';
 import type { Order } from '../../../types/order';
+import { LayoutErrorComponent } from '../../layout/error/layout-error.component';
+import { LayoutLoadingComponent } from '../../layout/loading/layout-loading.component';
+import { OrdersDataService } from '../services/orders-data.service';
 import {
     ORDERS_COLUMN_DEFS,
     SORT_BY_COL_ID_MAP,
@@ -18,13 +21,12 @@ import {
     type OrdersTableSortChange,
 } from './orders-table.config';
 import { AmountRangeFilterComponent } from './filters/amount-range-filter/amount-range-filter.component';
-import {
-    DateRangeSelectorComponent,
-    type DateRangeSelection,
-} from './date-range-selector/date-range-selector.component';
 import { StatusCheckboxFilterComponent } from './filters/status-checkbox-filter/status-checkbox-filter.component';
 import { OrderIdLinkRendererComponent } from './renderers/order-id-link/order-id-link-renderer.component';
 import { OrdersStatusChipRendererComponent } from './status-chip/orders-status-chip-renderer.component';
+import { OrdersUiStateService } from '../services/orders-ui-state.service';
+import { OrdersTablePaginationComponent } from './orders-table-pagination/orders-table-pagination.component';
+import { OrdersTableToolbarComponent } from './orders-table-toolbar/orders-table-toolbar.component';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -34,38 +36,33 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     imports: [
         AgGridAngular,
         AmountRangeFilterComponent,
-        DateRangeSelectorComponent,
+        LayoutErrorComponent,
+        LayoutLoadingComponent,
         OrderIdLinkRendererComponent,
+        OrdersTablePaginationComponent,
+        OrdersTableToolbarComponent,
         StatusCheckboxFilterComponent,
         OrdersStatusChipRendererComponent,
     ],
     templateUrl: './orders-table.component.html',
     styleUrl: './orders-table.component.scss',
 })
-export class OrdersTableComponent implements OnDestroy {
-    @Input() rowData: Order[] = [];
-    @Input() showOverlayLoader = false;
-    @Input() currentPage = 1;
-    @Input() pageSize = 20;
-    @Input() totalItems = 0;
-    @Output() sortChange = new EventEmitter<OrdersTableSortChange>();
-    @Output() filtersChange = new EventEmitter<OrdersTableFiltersChange>();
-    @Output() pageChange = new EventEmitter<number>();
-    @Output() pageSizeChange = new EventEmitter<number>();
-    @Output() orderIdClick = new EventEmitter<Order>();
+export class OrdersTableComponent implements OnInit, OnDestroy {
+    private readonly ordersDataService = inject(OrdersDataService);
+    readonly uiState = inject(OrdersUiStateService);
 
     private gridApi!: GridApi<Order>;
-    private readonly orderIdSearch$ = new Subject<string>();
-    private readonly orderIdSearchSub: Subscription;
+    private requestSub?: Subscription;
+    private stateSub?: Subscription;
     private currentFilters: OrdersTableFiltersChange = {};
-    startDate = '';
-    endDate = '';
+    rowData: Order[] = [];
+    isLoading = true;
+    error: string | null = null;
 
     readonly rowHeight = 40;
     readonly headerHeight = 40;
-    readonly pageSizeOptions = [20, 50, 100];
     readonly gridContext = {
-        onOrderIdClick: (order: Order) => this.orderIdClick.emit(order),
+        onOrderIdClick: (order: Order) => this.uiState.setSelectedOrder(order),
     };
     readonly components = {
         amountRangeFilter: AmountRangeFilterComponent,
@@ -82,14 +79,18 @@ export class OrdersTableComponent implements OnDestroy {
         minWidth: 130,
     };
 
-    constructor() {
-        this.orderIdSearchSub = this.orderIdSearch$
-            .pipe(debounceTime(300), distinctUntilChanged())
-            .subscribe((value) => {
-                this.emitMergedFilters({
-                    orderId: value || undefined,
-                });
-            });
+    ngOnInit(): void {
+        this.currentFilters = { ...this.uiState.filters };
+
+        this.stateSub = combineLatest([
+            this.uiState.filters$,
+            this.uiState.sort$,
+            this.uiState.page$,
+            this.uiState.pageSize$,
+        ]).subscribe(([filters, sort, page, pageSize]) => {
+            this.currentFilters = { ...filters };
+            this.fetchOrders(filters, sort, page, pageSize);
+        });
     }
 
     onGridReady(params: GridReadyEvent<Order>): void {
@@ -100,7 +101,7 @@ export class OrdersTableComponent implements OnDestroy {
         const sortedColumn = event.columns?.find((column) => column.getSort());
 
         if (!sortedColumn) {
-            this.sortChange.emit({});
+            this.uiState.setSort({});
             return;
         }
 
@@ -112,61 +113,16 @@ export class OrdersTableComponent implements OnDestroy {
             return;
         }
 
-        this.sortChange.emit({
+        this.uiState.setSort({
             sortBy,
             sortDir,
         });
-    }
-
-    onOrderIdSearch(value: string): void {
-        this.orderIdSearch$.next(value.trim());
     }
 
     onFilterChanged(event: FilterChangedEvent<Order>): void {
         const filters = this.extractFiltersFromModel(event.api.getFilterModel());
 
         this.emitMergedFilters(filters);
-    }
-
-    onDateRangeApply(range: DateRangeSelection): void {
-        this.startDate = range.startDate ?? '';
-        this.endDate = range.endDate ?? '';
-        this.emitMergedFilters({
-            startDate: this.startDate || undefined,
-            endDate: this.endDate || undefined,
-        });
-    }
-
-    get totalPages(): number {
-        if (this.totalItems <= 0 || this.pageSize <= 0) {
-            return 1;
-        }
-
-        return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
-    }
-
-    get hasPrevPage(): boolean {
-        return this.currentPage > 1;
-    }
-
-    get hasNextPage(): boolean {
-        return this.currentPage < this.totalPages;
-    }
-
-    onPrevPage(): void {
-        if (!this.hasPrevPage) return;
-        this.pageChange.emit(this.currentPage - 1);
-    }
-
-    onNextPage(): void {
-        if (!this.hasNextPage) return;
-        this.pageChange.emit(this.currentPage + 1);
-    }
-
-    onPageSizeSelect(value: string): void {
-        const parsed = Number(value);
-        if (!Number.isFinite(parsed) || parsed <= 0) return;
-        this.pageSizeChange.emit(parsed);
     }
 
     private mapColumnToSortBy(colId: string) {
@@ -179,6 +135,22 @@ export class OrdersTableComponent implements OnDestroy {
         const filterParsers: Record<string, (model: unknown) => Partial<OrdersTableFiltersChange>> = {
             id: (model) => ({
                 orderId: (model as { filter?: string } | undefined)?.filter?.trim() || undefined,
+            }),
+            customerName: (model) => ({
+                customerName:
+                    (model as { filter?: string } | undefined)?.filter?.trim() || undefined,
+            }),
+            customerEmail: (model) => ({
+                customerEmail:
+                    (model as { filter?: string } | undefined)?.filter?.trim() || undefined,
+            }),
+            shippingCity: (model) => ({
+                shippingCity:
+                    (model as { filter?: string } | undefined)?.filter?.trim() || undefined,
+            }),
+            shippingCountry: (model) => ({
+                shippingCountry:
+                    (model as { filter?: string } | undefined)?.filter?.trim() || undefined,
             }),
             amount: (model) => {
                 const amountModel = model as
@@ -223,10 +195,36 @@ export class OrdersTableComponent implements OnDestroy {
             ...partial,
         };
 
-        this.filtersChange.emit(this.currentFilters);
+        this.uiState.setFilters(this.currentFilters);
     }
 
     ngOnDestroy(): void {
-        this.orderIdSearchSub.unsubscribe();
+        this.requestSub?.unsubscribe();
+        this.stateSub?.unsubscribe();
+    }
+
+    private fetchOrders(
+        filters: OrdersTableFiltersChange,
+        sort: OrdersTableSortChange,
+        page: number,
+        pageSize: number,
+    ): void {
+        this.error = null;
+        this.isLoading = true;
+        this.requestSub?.unsubscribe();
+
+        this.requestSub = this.ordersDataService.getOrders(filters, sort, page, pageSize).subscribe({
+            next: (resp) => {
+                this.rowData = Array.isArray(resp?.data) ? resp.data : [];
+                this.uiState.setTotalItems(Number(resp?.meta?.total) || 0);
+                this.isLoading = false;
+            },
+            error: () => {
+                this.error = 'Failed to load orders.';
+                this.rowData = [];
+                this.uiState.setTotalItems(0);
+                this.isLoading = false;
+            },
+        });
     }
 }

@@ -1,0 +1,58 @@
+<section class="chart-card status-card">
+  <div class="chart-card-header">
+    <div>
+      <p class="eyebrow">Status Mix</p>
+      <h3>Order Status Distribution</h3>
+    </div>
+    <strong>{{ data?.meta?.total ?? 0 }} orders</strong>
+  </div>
+
+  @if (isLoading) {
+    <div class="status-layout status-skeleton" aria-hidden="true">
+      <div class="donut-wrap">
+        <div class="status-skeleton-pie"></div>
+      </div>
+
+      <div class="status-legend">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="legend-row legend-row-skeleton">
+            <span class="legend-dot skeleton-block"></span>
+            <div class="legend-copy">
+              <strong class="skeleton-line"></strong>
+              <span class="skeleton-line short"></span>
+            </div>
+            <div class="legend-value skeleton-line tiny"></div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (error) {
+    <app-layout-error [message]="error" />
+  } @else {
+    <div class="status-layout">
+      <div class="donut-wrap">
+        <div class="donut-chart">
+          <canvas
+            baseChart
+            [data]="chartData"
+            [options]="chartOptions"
+            [type]="'doughnut'"
+          ></canvas>
+        </div>
+      </div>
+
+      <div class="status-legend">
+        @for (segment of segments; track segment.key) {
+          <div class="legend-row">
+            <span class="legend-dot" [style.background]="segment.color"></span>
+            <div class="legend-copy">
+              <strong>{{ segment.label }}</strong>
+              <span>{{ segment.value.count }} orders</span>
+            </div>
+            <div class="legend-value">{{ segment.value.percentage }}%</div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

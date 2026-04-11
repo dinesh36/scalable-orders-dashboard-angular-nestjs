@@ -1,36 +1,17 @@
 <section class="orders-page">
   <div class="page-heading">
     <h2>Orders</h2>
+    @if (isBrowser) {
+      <app-date-range-selector />
+    }
   </div>
 
-  @if (error) {
-    <app-layout-error [message]="error" />
-  } @else if (!isBrowser || isInitialLoading) {
-    <app-layout-loading />
-  } @else {
+  @if (isBrowser) {
     <section class="charts-grid">
-      <app-orders-trend-chart [data]="mockTrendData" />
-      <app-orders-status-chart [data]="mockStatusData" />
+      <app-orders-trend-chart />
+      <app-orders-status-chart />
     </section>
-
-    <app-orders-table
-      [rowData]="rowData"
-      [showOverlayLoader]="isLoading"
-      [currentPage]="currentPage"
-      [pageSize]="pageSize"
-      [totalItems]="totalItems"
-      (sortChange)="onSortChange($event)"
-      (filtersChange)="onFiltersChange($event)"
-      (pageChange)="onPageChange($event)"
-      (pageSizeChange)="onPageSizeChange($event)"
-      (orderIdClick)="onOrderIdClick($event)"
-    />
-
-    @if (selectedOrder) {
-      <app-order-details-slideout
-        [order]="selectedOrder"
-        (close)="closeSlideout()"
-      />
-    }
+    <app-orders-table />
+    <app-order-details-slideout />
   }
 </section>

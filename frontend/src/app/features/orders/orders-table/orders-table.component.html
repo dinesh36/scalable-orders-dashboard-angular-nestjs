@@ -1,66 +1,32 @@
 <div class="orders-card">
-  <div class="orders-toolbar">
-    <div class="search-wrapper">
-      <svg class="search-icon" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="6.5" cy="6.5" r="5" stroke="#94a3b8" stroke-width="1.5"/>
-        <path d="M10.5 10.5L13.5 13.5" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-      <input
-        type="text"
-        class="order-id-search"
-        placeholder="Search by Order ID"
-        (input)="onOrderIdSearch($any($event.target).value)"
+  <app-orders-table-toolbar />
+
+  @if (error) {
+    <app-layout-error [message]="error" />
+  } @else {
+    <div class="ag-theme-quartz orders-grid">
+      <ag-grid-angular
+        class="orders-grid-table"
+        [rowData]="rowData"
+        [columnDefs]="columnDefs"
+        [components]="components"
+        [context]="gridContext"
+        [defaultColDef]="defaultColDef"
+        [rowHeight]="rowHeight"
+        [headerHeight]="headerHeight"
+        [domLayout]="'normal'"
+        (gridReady)="onGridReady($event)"
+        (filterChanged)="onFilterChanged($event)"
+        (sortChanged)="onSortChanged($event)"
       />
+
+      @if (isLoading) {
+        <div class="orders-grid-overlay" aria-live="polite" aria-busy="true">
+          <app-layout-loading height="100%" />
+        </div>
+      }
     </div>
+  }
 
-    <app-date-range-selector
-      [startDate]="startDate"
-      [endDate]="endDate"
-      (applyRange)="onDateRangeApply($event)"
-    />
-  </div>
-
-  <div class="ag-theme-quartz orders-grid">
-    @if (showOverlayLoader) {
-      <div class="table-overlay" aria-live="polite" aria-busy="true">
-        <div class="overlay-spinner" aria-hidden="true"></div>
-      </div>
-    }
-
-    <ag-grid-angular
-      class="orders-grid-table"
-      [rowData]="rowData"
-      [columnDefs]="columnDefs"
-      [components]="components"
-      [context]="gridContext"
-      [defaultColDef]="defaultColDef"
-      [rowHeight]="rowHeight"
-      [headerHeight]="headerHeight"
-      [domLayout]="'normal'"
-      (gridReady)="onGridReady($event)"
-      (filterChanged)="onFilterChanged($event)"
-      (sortChanged)="onSortChanged($event)"
-    />
-  </div>
-
-  <div class="pagination-bar" aria-label="Server pagination">
-    <div class="pagination-left">
-      <label for="page-size-select">Per page</label>
-      <select
-        id="page-size-select"
-        [value]="pageSize"
-        (change)="onPageSizeSelect($any($event.target).value)"
-      >
-        @for (size of pageSizeOptions; track size) {
-          <option [value]="size">{{ size }}</option>
-        }
-      </select>
-    </div>
-
-    <div class="pagination-right">
-      <span>Page {{ currentPage }} of {{ totalPages }} ({{ totalItems }} items)</span>
-      <button type="button" [disabled]="!hasPrevPage" (click)="onPrevPage()">Prev</button>
-      <button type="button" [disabled]="!hasNextPage" (click)="onNextPage()">Next</button>
-    </div>
-  </div>
+  <app-orders-table-pagination />
 </div>

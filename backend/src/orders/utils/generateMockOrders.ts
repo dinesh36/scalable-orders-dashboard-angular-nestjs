@@ -44,7 +44,7 @@ export const getMockOrders = () => {
 
   const totalOrders = 1000;
   let orderSeq = 1;
-  let daysAgo = totalOrders;
+  let daysAgo = 0;
 
   while (mockOrders.length < totalOrders) {
     const date = new Date();
@@ -95,7 +95,7 @@ export const getMockOrders = () => {
       orderSeq += 1;
     }
 
-    daysAgo -= 1;
+    daysAgo += 1;
   }
 
   return mockOrders;

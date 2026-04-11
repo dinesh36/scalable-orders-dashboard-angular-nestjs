@@ -1,13 +1,12 @@
 import {
   Component,
   ElementRef,
-  EventEmitter,
-  HostListener,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  inject,
 } from '@angular/core';
+import { OrdersUiStateService } from '../../services/orders-ui-state.service';
 
 export interface DateRangeSelection {
   startDate?: string;
@@ -26,6 +25,8 @@ type PresetKey =
   | 'last30'
   | 'thisMonth'
   | 'previousMonth'
+  | 'lastYear'
+  | 'thisYear'
   | 'custom';
 
 @Component({
@@ -34,10 +35,9 @@ type PresetKey =
   templateUrl: './date-range-selector.component.html',
   styleUrl: './date-range-selector.component.scss',
 })
-export class DateRangeSelectorComponent implements OnChanges {
-  @Input() startDate = '';
-  @Input() endDate = '';
-  @Output() applyRange = new EventEmitter<DateRangeSelection>();
+export class DateRangeSelectorComponent implements OnInit, OnDestroy {
+  readonly uiState = inject(OrdersUiStateService);
+  private readonly zone = inject(NgZone);
 
   isOpen = false;
   draftStartDate = '';
@@ -51,19 +51,45 @@ export class DateRangeSelectorComponent implements OnChanges {
     { key: 'last30', label: 'Last 30 Days' },
     { key: 'thisMonth', label: 'This Month' },
     { key: 'previousMonth', label: 'Previous Month' },
+    { key: 'lastYear', label: 'Last Year' },
+    { key: 'thisYear', label: 'This Year' },
     { key: 'custom', label: 'Custom Range' },
   ];
 
+  private readonly clickListener = (event: MouseEvent): void => {
+    if (!this.isOpen) return;
+    const target = event.target as Node | null;
+    if (target && !this.host.nativeElement.contains(target)) {
+      this.zone.run(() => this.cancel());
+    }
+  };
+
+  private readonly escapeListener = (event: KeyboardEvent): void => {
+    if (this.isOpen && event.key === 'Escape') {
+      this.zone.run(() => this.cancel());
+    }
+  };
+
   constructor(private readonly host: ElementRef<HTMLElement>) {}
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['startDate'] || changes['endDate']) {
-      this.selectedPreset = this.detectPreset(this.startDate, this.endDate);
-      if (!this.isOpen) {
-        this.draftStartDate = this.startDate;
-        this.draftEndDate = this.endDate;
-      }
-    }
+  ngOnInit(): void {
+    this.zone.runOutsideAngular(() => {
+      document.addEventListener('click', this.clickListener, true);
+      document.addEventListener('keydown', this.escapeListener);
+    });
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('click', this.clickListener, true);
+    document.removeEventListener('keydown', this.escapeListener);
+  }
+
+  get startDate(): string {
+    return this.uiState.filters.startDate ?? '';
+  }
+
+  get endDate(): string {
+    return this.uiState.filters.endDate ?? '';
   }
 
   togglePopup(): void {
@@ -96,22 +122,20 @@ export class DateRangeSelectorComponent implements OnChanges {
   }
 
   apply(): void {
-    this.startDate = this.draftStartDate;
-    this.endDate = this.draftEndDate;
-    this.applyRange.emit({
-      startDate: this.startDate || undefined,
-      endDate: this.endDate || undefined,
+    this.uiState.setFilters({
+      ...this.uiState.filters,
+      startDate: this.draftStartDate || undefined,
+      endDate: this.draftEndDate || undefined,
     });
     this.isOpen = false;
   }
 
   clear(): void {
     this.selectedPreset = 'custom';
-    this.startDate = '';
-    this.endDate = '';
     this.draftStartDate = '';
     this.draftEndDate = '';
-    this.applyRange.emit({
+    this.uiState.setFilters({
+      ...this.uiState.filters,
       startDate: undefined,
       endDate: undefined,
     });
@@ -128,30 +152,16 @@ export class DateRangeSelectorComponent implements OnChanges {
       return 'Select date range';
     }
 
+    const preset = this.detectPreset(this.startDate, this.endDate);
+    if (preset !== 'custom') {
+      return this.presets.find(p => p.key === preset)?.label ?? `${this.startDate} – ${this.endDate}`;
+    }
+
     if (this.startDate && this.endDate) {
-      return `${this.startDate} - ${this.endDate}`;
+      return `${this.startDate} – ${this.endDate}`;
     }
 
     return this.startDate || this.endDate;
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.isOpen) {
-      return;
-    }
-
-    const target = event.target as Node | null;
-    if (target && !this.host.nativeElement.contains(target)) {
-      this.cancel();
-    }
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.isOpen) {
-      this.cancel();
-    }
   }
 
   private syncDraftWithApplied(): void {
@@ -172,6 +182,8 @@ export class DateRangeSelectorComponent implements OnChanges {
       'last30',
       'thisMonth',
       'previousMonth',
+      'lastYear',
+      'thisYear',
     ];
 
     for (const preset of presetsToCheck) {
@@ -221,11 +233,27 @@ export class DateRangeSelectorComponent implements OnChanges {
       };
     }
 
-    const firstDayPrevMonth = new Date(current.getFullYear(), current.getMonth() - 1, 1);
-    const lastDayPrevMonth = new Date(current.getFullYear(), current.getMonth(), 0);
+    if (preset === 'previousMonth') {
+      const firstDayPrevMonth = new Date(current.getFullYear(), current.getMonth() - 1, 1);
+      const lastDayPrevMonth = new Date(current.getFullYear(), current.getMonth(), 0);
+      return {
+        startDate: this.toIsoDate(firstDayPrevMonth),
+        endDate: this.toIsoDate(lastDayPrevMonth),
+      };
+    }
+
+    if (preset === 'lastYear') {
+      const start = new Date(current.getFullYear() - 1, current.getMonth(), current.getDate());
+      return {
+        startDate: this.toIsoDate(start),
+        endDate: this.toIsoDate(current),
+      };
+    }
+
+    const firstDayOfYear = new Date(current.getFullYear(), 0, 1);
     return {
-      startDate: this.toIsoDate(firstDayPrevMonth),
-      endDate: this.toIsoDate(lastDayPrevMonth),
+      startDate: this.toIsoDate(firstDayOfYear),
+      endDate: this.toIsoDate(current),
     };
   }
 

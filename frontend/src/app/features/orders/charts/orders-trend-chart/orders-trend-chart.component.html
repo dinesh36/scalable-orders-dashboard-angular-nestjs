@@ -1,0 +1,30 @@
+<section class="chart-card trend-card">
+  <div class="chart-card-header">
+    <div>
+      <p class="eyebrow">Trend</p>
+      <h3>Orders Over Time - {{ data?.meta?.granularity ? (data?.meta?.granularity | titlecase) : '' }}</h3>
+    </div>
+    <div class="chart-meta">
+      <strong>{{ data?.meta?.total ?? 0 }} orders</strong>
+    </div>
+  </div>
+
+  <div class="chart-frame">
+    @if (isLoading) {
+      <div class="trend-skeleton" aria-hidden="true">
+        @for (height of [44, 74, 62, 58, 66, 54, 69, 60, 56, 64, 70, 46, 52]; track $index) {
+          <div class="trend-skeleton-bar" [style.height.%]="height"></div>
+        }
+      </div>
+    } @else if (error) {
+      <app-layout-error [message]="error" />
+    } @else {
+      <canvas
+        baseChart
+        [data]="chartData"
+        [options]="chartOptions"
+        [type]="'bar'"
+      ></canvas>
+    }
+  </div>
+</section>

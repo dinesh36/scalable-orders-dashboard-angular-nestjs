@@ -9,6 +9,21 @@
   --color-primary-100: #dbeafe;
   --color-primary-600: #2563eb;
   --color-primary-700: #1d4ed8;
+
+  --status-pending-solid: #e9c46a;
+  --status-pending-hover: #d9b356;
+  --status-pending-bg: #fff8e8;
+  --status-pending-border: #f3dd9e;
+
+  --status-completed-solid: #2a9d8f;
+  --status-completed-hover: #21867a;
+  --status-completed-bg: #ecf8f6;
+  --status-completed-border: #9fd8d0;
+
+  --status-cancelled-solid: #eb4203;
+  --status-cancelled-hover: #c73803;
+  --status-cancelled-bg: #fff0e9;
+  --status-cancelled-border: #f6c0ab;
 }
 
 html,
@@ -27,8 +42,8 @@ body {
     display: flex;
     align-items: center;
     &.ag-cell-focus{
-      border: none !important;
-      background-color: #e9f3ff;
+      border-color: transparent !important;
+      background-color: transparent !important;
     }
   }
   .ag-row, .ag-header{
